@@ -1,27 +1,99 @@
-.gallery-placeholder {
-  display: grid;
+.gallery {
+  position: relative;
   width: 100%;
   height: 100%;
-  place-items: center;
-  color: #e6d4ad;
-  background: radial-gradient(ellipse at 50% 40%, rgb(113 81 49 / 60%), transparent 55%), repeating-linear-gradient(90deg, #241b15 0 150px, #302319 151px 154px);
+  overflow: hidden;
+  color: #ecdfc2;
+  background-color: #211812;
+  background-image: var(--gallery-background);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
 }
-.gallery-placeholder__panel {
+
+.gallery__plaque {
+  position: absolute;
+  top: 458px;
+  left: 50%;
   display: flex;
-  width: 650px;
-  min-height: 360px;
+  width: 360px;
+  height: 80px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  border: 1px solid #987746;
-  outline: 5px solid rgb(99 70 37 / 40%);
-  outline-offset: 8px;
-  background: rgb(29 21 15 / 88%);
+  padding: 8px 18px;
+  border: 2px solid #b38b4b;
+  color: #352516;
+  background: linear-gradient(180deg, #e1c77f 0%, #c4a35e 48%, #a98243 100%);
+  box-shadow: inset 0 0 0 2px rgb(71 48 22 / 42%), 0 3px 7px rgb(35 22 11 / 45%);
+  text-shadow: 0 1px rgb(255 239 190 / 35%);
+  transform: translateX(-50%);
+}
+
+.gallery__plaque-title {
+  flex: none;
+  font: 700 14px/1.3 Georgia, 'Times New Roman', serif;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.gallery__plaque-proverb {
+  display: block;
+  width: 100%;
+  margin: 3px 0 0;
+  font: 600 17px/1.35 Georgia, 'Times New Roman', serif;
+  letter-spacing: 0.4px;
   text-align: center;
 }
-.gallery-placeholder__ornament { color: #c4a064; font-size: 26px; }
-.gallery-placeholder__eyebrow { margin: 19px 0 8px; color: #c4a064; font: 13px Georgia, serif; letter-spacing: 4px; }
-.gallery-placeholder h1 { margin: 0; color: #f0dfb6; font: 38px Georgia, serif; }
-.gallery-placeholder__note { margin: 16px 0 28px; color: #c0ae8a; font: 17px Georgia, serif; }
-.gallery-placeholder button { min-height: 44px; padding: 0 24px; border: 1px solid #b7955a; color: #e5d2a8; background: #39291c; cursor: pointer; font: 13px Georgia, serif; letter-spacing: 2px; }
-.gallery-placeholder button:focus-visible { outline: 3px solid #fff2c9; outline-offset: 4px; }
+
+.gallery__plaque-proverb:empty { display: none; }
+
+.gallery__move {
+  position: absolute;
+  z-index: 2;
+  top: 45%;
+  display: flex;
+  width: 82px;
+  height: 86px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: 1px solid rgb(190 158 96 / 80%);
+  color: #f0dfb6;
+  background: rgb(34 24 16 / 74%);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 34%), inset 0 0 0 3px rgb(120 87 45 / 16%);
+  cursor: pointer;
+  transition: background-color 140ms ease, transform 140ms ease;
+}
+
+.gallery__move:hover {
+  background-color: rgb(74 52 32 / 88%);
+  transform: translateY(-2px);
+}
+
+.gallery__move:focus-visible,
+.gallery__title-button:focus-visible {
+  outline: 3px solid #fff0c7;
+  outline-offset: 4px;
+}
+
+.gallery__move span { font-size: 42px; line-height: 0.8; }
+.gallery__move small { font-size: 9px; letter-spacing: 2px; }
+.gallery__move--left { left: 24px; }
+.gallery__move--right { right: 24px; }
+
+.gallery__title-button {
+  position: absolute;
+  z-index: 2;
+  top: 25px;
+  right: 28px;
+  min-width: 96px;
+  min-height: 34px;
+  border: 1px solid rgb(190 158 96 / 75%);
+  color: #e3d0aa;
+  background: rgb(34 24 16 / 72%);
+  cursor: pointer;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
