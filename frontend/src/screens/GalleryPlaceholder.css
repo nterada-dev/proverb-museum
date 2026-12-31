@@ -1,0 +1,27 @@
+.gallery-placeholder {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  color: #e6d4ad;
+  background: radial-gradient(ellipse at 50% 40%, rgb(113 81 49 / 60%), transparent 55%), repeating-linear-gradient(90deg, #241b15 0 150px, #302319 151px 154px);
+}
+.gallery-placeholder__panel {
+  display: flex;
+  width: 650px;
+  min-height: 360px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #987746;
+  outline: 5px solid rgb(99 70 37 / 40%);
+  outline-offset: 8px;
+  background: rgb(29 21 15 / 88%);
+  text-align: center;
+}
+.gallery-placeholder__ornament { color: #c4a064; font-size: 26px; }
+.gallery-placeholder__eyebrow { margin: 19px 0 8px; color: #c4a064; font: 13px Georgia, serif; letter-spacing: 4px; }
+.gallery-placeholder h1 { margin: 0; color: #f0dfb6; font: 38px Georgia, serif; }
+.gallery-placeholder__note { margin: 16px 0 28px; color: #c0ae8a; font: 17px Georgia, serif; }
+.gallery-placeholder button { min-height: 44px; padding: 0 24px; border: 1px solid #b7955a; color: #e5d2a8; background: #39291c; cursor: pointer; font: 13px Georgia, serif; letter-spacing: 2px; }
+.gallery-placeholder button:focus-visible { outline: 3px solid #fff2c9; outline-offset: 4px; }
