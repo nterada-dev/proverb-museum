@@ -29,6 +29,34 @@
   font: 10px/1 Georgia, 'Times New Roman', serif;
   letter-spacing: 0.7px;
 }
+.key-indicator {
+  position: absolute;
+  z-index: 10;
+  top: 20px;
+  left: 22px;
+  display: flex;
+  min-width: 78px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border: 1px solid #b08a4e;
+  color: #e6d09a;
+  background: rgb(30 21 14 / 90%);
+  box-shadow: inset 0 0 0 2px rgb(101 71 37 / 24%), 0 3px 10px rgb(0 0 0 / 35%);
+  font: 700 11px/1 Georgia, 'Times New Roman', serif;
+  letter-spacing: 1.5px;
+}
+.key-indicator__icon {
+  width: 25px;
+  height: 25px;
+  fill: none;
+  stroke: #d9b96d;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.5px;
+}
 @media (max-width: 600px) {
   .page-header { height: 30px; }
   .game-region { padding: 0 8px; }
