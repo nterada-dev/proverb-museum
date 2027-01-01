@@ -42,6 +42,19 @@
   cursor: pointer;
 }
 
+.gallery__door-open-image {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity 500ms ease;
+  pointer-events: none;
+}
+.gallery__door-open-image--visible { opacity: 1; }
+
 .gallery__painting-hit-area:focus-visible {
   outline: 3px solid #fff0c7;
   outline-offset: 2px;
@@ -49,6 +62,31 @@
 
 .gallery__painting-hit-area:disabled {
   cursor: default;
+}
+
+.gallery__door-hit-area {
+  position: absolute;
+  z-index: 1;
+  top: 10%;
+  left: 34%;
+  width: 32%;
+  height: 75%;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.gallery__door-hit-area:focus-visible { outline: 3px solid #fff0c7; outline-offset: 2px; }
+.gallery__door-message {
+  position: absolute;
+  z-index: 2;
+  top: 82%;
+  left: 50%;
+  margin: 0;
+  padding: 9px 15px;
+  color: #eadab6;
+  background: rgb(25 17 11 / 86%);
+  font: 15px Georgia, 'Times New Roman', serif;
+  transform: translateX(-50%);
 }
 
 .gallery__plaque-title {
@@ -118,8 +156,6 @@
   outline-offset: 4px;
 }
 
-.gallery__move span { font-size: 42px; line-height: 0.8; }
-.gallery__move small { font-size: 9px; letter-spacing: 2px; }
 .gallery__move--left { left: 24px; }
 .gallery__move--right { right: 24px; }
 

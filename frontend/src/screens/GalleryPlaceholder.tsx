@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import './GalleryPlaceholder.css'
-import { galleryBackgroundPaths } from '../game/assets'
+import { futureGalleryBackgroundPaths, galleryBackgroundPaths } from '../game/assets'
 import { galleryExhibits, galleryMovement } from '../game/gallery'
 import type { GalleryDirection, GalleryLocation } from '../game/gallery'
 import type { PaintingId } from '../game/types'
@@ -12,10 +12,15 @@ interface GalleryPlaceholderProps {
   onReturnToTitle: () => void
   onOpenPuzzle: (paintingId: PaintingId) => void
   solvedProverb: string
+  doorOpened: boolean
+  keyOwned: boolean
+  onDoorClick: () => void
 }
 
-export function GalleryPlaceholder({ location, onMove, onReturnToTitle, onOpenPuzzle, solvedProverb }: GalleryPlaceholderProps) {
+export function GalleryPlaceholder({ location, onMove, onReturnToTitle, onOpenPuzzle, solvedProverb, doorOpened, keyOwned, onDoorClick }: GalleryPlaceholderProps) {
   const [isTransitioning, setIsTransitioning] = useState(false)
+  const [lockedMessage, setLockedMessage] = useState(false)
+  const [doorImageLoaded, setDoorImageLoaded] = useState(false)
   const transitionTimerRef = useRef<number | null>(null)
   const firstFrameRef = useRef<number | null>(null)
   const secondFrameRef = useRef<number | null>(null)
@@ -28,15 +33,19 @@ export function GalleryPlaceholder({ location, onMove, onReturnToTitle, onOpenPu
     if (secondFrameRef.current !== null) window.cancelAnimationFrame(secondFrameRef.current)
   }, [])
 
-  function move(direction: GalleryDirection) {
+  function transition(action: () => void) {
     if (isTransitioning) return
     setIsTransitioning(true)
     transitionTimerRef.current = window.setTimeout(() => {
-      onMove(galleryMovement[location][direction])
+      action()
       firstFrameRef.current = window.requestAnimationFrame(() => {
         secondFrameRef.current = window.requestAnimationFrame(() => setIsTransitioning(false))
       })
     }, 300)
+  }
+
+  function move(direction: GalleryDirection) {
+    transition(() => onMove(galleryMovement[location][direction]))
   }
 
   return (
@@ -45,6 +54,15 @@ export function GalleryPlaceholder({ location, onMove, onReturnToTitle, onOpenPu
       aria-label={`Gallery: ${exhibit.title}`}
       style={{ '--gallery-background': `url("${backgroundPath}")` } as CSSProperties}
     >
+      {location === 'locked-door' && (
+        <img
+          className={`gallery__door-open-image${doorOpened && doorImageLoaded ? ' gallery__door-open-image--visible' : ''}`}
+          src={futureGalleryBackgroundPaths.slightlyOpenDoor}
+          alt=""
+          aria-hidden="true"
+          onLoad={() => setDoorImageLoaded(true)}
+        />
+      )}
       <button className="gallery__title-button" type="button" onClick={onReturnToTitle}>TITLE</button>
       {exhibit.kind === 'painting' && location !== 'locked-door' && (
         <>
@@ -61,11 +79,18 @@ export function GalleryPlaceholder({ location, onMove, onReturnToTitle, onOpenPu
           </div>
         </>
       )}
+      {location === 'locked-door' && (
+        <button className="gallery__door-hit-area" type="button" aria-label="Open gallery door" onClick={() => {
+          if (!keyOwned) setLockedMessage(true)
+          else onDoorClick()
+        }} disabled={isTransitioning} />
+      )}
+      {location === 'locked-door' && !keyOwned && lockedMessage && <p className="gallery__door-message" role="status">This door is locked.</p>}
       <button className="gallery__move gallery__move--left" type="button" disabled={isTransitioning} onClick={() => move('left')} aria-label="Move left">
-        <span aria-hidden="true">‹</span><small>LEFT</small>
+        <span className="direction-arrow direction-arrow--left" aria-hidden="true" />
       </button>
       <button className="gallery__move gallery__move--right" type="button" disabled={isTransitioning} onClick={() => move('right')} aria-label="Move right">
-        <span aria-hidden="true">›</span><small>RIGHT</small>
+        <span className="direction-arrow direction-arrow--right" aria-hidden="true" />
       </button>
       <div className={`gallery__transition${isTransitioning ? ' gallery__transition--visible' : ''}`} aria-hidden="true" />
     </section>

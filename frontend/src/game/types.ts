@@ -4,6 +4,7 @@ export interface GameSave {
 }
 
 export type PaintingId = 'painting-1' | 'painting-2' | 'painting-3'
+export type FinalProverbId = 'actions-speak-louder-than-words' | 'a-watched-pot-never-boils' | 'no-man-is-an-island'
 
 export interface WordTile {
   id: string
@@ -22,8 +23,22 @@ export interface PaintingPuzzle {
   reward: PuzzleReward
 }
 
+export interface WordPuzzleAnswer {
+  id: string
+  words: string[]
+}
+
+export interface WordPuzzleDefinition {
+  id: string
+  title: string
+  imagePath?: string
+  answers: WordPuzzleAnswer[]
+}
+
 export interface GameRunState {
   inventory: WordTile[]
   clearedPaintings: PaintingId[]
   keyOwned: boolean
+  galleryDoorOpened: boolean
+  selectedFinalProverb: FinalProverbId | null
 }

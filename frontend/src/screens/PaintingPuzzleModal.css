@@ -90,6 +90,16 @@
   object-fit: contain;
 }
 
+.painting-puzzle__art-placeholder {
+  display: grid;
+  width: min(100%, 520px);
+  height: 220px;
+  color: #d5c092;
+  font: 600 112px/1 Georgia, 'Times New Roman', serif;
+  text-shadow: 0 3px 12px #000;
+  place-items: center;
+}
+
 .painting-puzzle__plaque {
   display: grid;
   width: min(100%, 568px);

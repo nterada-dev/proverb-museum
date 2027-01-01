@@ -1,5 +1,5 @@
 import { paintingImagePaths } from './assets'
-import type { PaintingId, PaintingPuzzle } from './types'
+import type { FinalProverbId, PaintingId, PaintingPuzzle, WordPuzzleDefinition } from './types'
 
 export const paintingPuzzles: Record<PaintingId, PaintingPuzzle> = {
   'painting-1': {
@@ -23,4 +23,35 @@ export const paintingPuzzles: Record<PaintingId, PaintingPuzzle> = {
     answerWords: ["DON'T", 'CRY', 'OVER', 'SPILT', 'MILK'],
     reward: { kind: 'item', item: 'key' },
   },
+}
+
+export const finalPuzzle: WordPuzzleDefinition = {
+  id: 'final',
+  title: 'Final Proverb',
+  answers: [
+    { id: 'actions-speak-louder-than-words', words: ['ACTIONS', 'SPEAK', 'LOUDER', 'THAN', 'WORDS'] },
+    { id: 'a-watched-pot-never-boils', words: ['A', 'WATCHED', 'POT', 'NEVER', 'BOILS'] },
+    { id: 'no-man-is-an-island', words: ['NO', 'MAN', 'IS', 'AN', 'ISLAND'] },
+  ],
+}
+
+export const endingTitles: Record<FinalProverbId, string> = {
+  'actions-speak-louder-than-words': 'ACTIONS SPEAK LOUDER THAN WORDS',
+  'a-watched-pot-never-boils': 'A WATCHED POT NEVER BOILS',
+  'no-man-is-an-island': 'NO MAN IS AN ISLAND',
+}
+
+export const endingNumbers: Record<FinalProverbId, string> = {
+  'actions-speak-louder-than-words': 'END1',
+  'a-watched-pot-never-boils': 'END2',
+  'no-man-is-an-island': 'END3',
+}
+
+export function asWordPuzzle(puzzle: PaintingPuzzle): WordPuzzleDefinition {
+  return {
+    id: puzzle.id,
+    title: puzzle.title,
+    imagePath: puzzle.imagePath,
+    answers: [{ id: puzzle.id, words: puzzle.answerWords }],
+  }
 }
