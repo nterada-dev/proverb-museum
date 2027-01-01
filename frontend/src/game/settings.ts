@@ -1,8 +1,8 @@
-const SETTINGS_KEY = 'proverb-museum.settings'
+export const SFX_SETTING_KEY = 'proverb-museum:sfx-setting'
 
 export function readSoundSetting(): boolean {
   try {
-    const rawSettings = window.localStorage.getItem(SETTINGS_KEY)
+    const rawSettings = window.localStorage.getItem(SFX_SETTING_KEY)
     if (!rawSettings) return false
     const parsed: unknown = JSON.parse(rawSettings)
     if (typeof parsed !== 'object' || parsed === null) return false
@@ -14,7 +14,7 @@ export function readSoundSetting(): boolean {
 
 export function writeSoundSetting(soundEnabled: boolean): void {
   try {
-    window.localStorage.setItem(SETTINGS_KEY, JSON.stringify({ soundEnabled }))
+    window.localStorage.setItem(SFX_SETTING_KEY, JSON.stringify({ soundEnabled }))
   } catch {
     // Keep the setting usable for the current session if storage is unavailable.
   }
