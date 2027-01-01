@@ -67,6 +67,22 @@
   transition: opacity 300ms ease;
 }
 .scene-transition--visible { opacity: 1; pointer-events: auto; }
+
+.game-help-button {
+  position: absolute;
+  z-index: 2;
+  top: 68px;
+  right: 28px;
+  min-width: 96px;
+  min-height: 34px;
+  border: 1px solid rgb(190 158 96 / 75%);
+  color: #e3d0aa;
+  background: rgb(34 24 16 / 82%);
+  cursor: pointer;
+  font: 14px Georgia, 'Times New Roman', serif;
+}
+.game-help-button:hover { background: rgb(74 52 32 / 92%); }
+.game-help-button:focus-visible { outline: 3px solid #fff0c7; outline-offset: 4px; }
 .direction-arrow {
   display: block;
   width: 15px;
