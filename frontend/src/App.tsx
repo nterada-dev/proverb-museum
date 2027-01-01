@@ -3,13 +3,13 @@ import type { CSSProperties } from 'react'
 import { GameViewport } from './components/GameViewport'
 import { GalleryPlaceholder } from './screens/GalleryPlaceholder'
 import { TitleScreen } from './screens/TitleScreen'
-import { createInitialSave, readSave, writeSave } from './game/save'
+import { createSave, readSave, restoreGameRunState, writeSave } from './game/save'
 import { endingImagePaths, innerRoomBackgroundPaths } from './game/assets'
 import { readSoundSetting, writeSoundSetting } from './game/settings'
 import { completeFinalPuzzle, completePaintingPuzzle, createInitialGameRunState } from './game/inventory'
 import { asWordPuzzle, finalPuzzle, paintingPuzzles } from './game/puzzles'
 import type { GalleryLocation } from './game/gallery'
-import type { FinalProverbId, GameRunState, GameSave, PaintingId, PuzzleReward } from './game/types'
+import type { EndingId, FinalProverbId, GameRunState, GameSave, PaintingId, PuzzleReward } from './game/types'
 import { PaintingPuzzleModal } from './screens/PaintingPuzzleModal'
 import { RewardModal } from './screens/RewardModal'
 import { InnerRoomScreen } from './screens/InnerRoomScreen'
@@ -23,6 +23,7 @@ const FADE_TO_WHITE_MS = 1000
 function App() {
   const [screen, setScreen] = useState<Screen>('title')
   const [save, setSave] = useState<GameSave | null>(() => readSave())
+  const [viewedEndings, setViewedEndings] = useState<EndingId[]>(() => readSave()?.viewedEndings ?? [])
   const [soundEnabled, setSoundEnabled] = useState(() => readSoundSetting())
   const [galleryLocation, setGalleryLocation] = useState<GalleryLocation>('painting-1')
   const [gameRunState, setGameRunState] = useState<GameRunState | null>(null)
@@ -34,6 +35,17 @@ function App() {
   const sceneTransitionFirstFrameRef = useRef<number | null>(null)
   const sceneTransitionSecondFrameRef = useRef<number | null>(null)
   const activePuzzle = activePuzzleId ? paintingPuzzles[activePuzzleId] : null
+
+  function persist(game: GameRunState, location: GalleryLocation, endings = viewedEndings, currentScene: 'gallery' | 'inner-room' = 'gallery') {
+    const nextSave = createSave(game, location, endings, currentScene)
+    writeSave(nextSave)
+    setSave(nextSave)
+  }
+
+  function moveGallery(location: GalleryLocation) {
+    setGalleryLocation(location)
+    if (gameRunState) persist(gameRunState, location)
+  }
 
   useEffect(() => () => {
     if (sceneTransitionTimerRef.current !== null) window.clearTimeout(sceneTransitionTimerRef.current)
@@ -67,10 +79,12 @@ function App() {
 
   function startNewGame() {
     if (save && !window.confirm('新しいゲームを開始し、既存のセーブデータを上書きしますか？')) return
-    const initialSave = createInitialSave()
+    const initialState = createInitialGameRunState()
+    const initialSave = createSave(initialState, 'painting-1', [])
     writeSave(initialSave)
-    setSave(readSave())
-    setGameRunState(createInitialGameRunState())
+    setSave(initialSave)
+    setViewedEndings([])
+    setGameRunState(initialState)
     setActivePuzzleId(null)
     setAcquiredReward(null)
     setEndingProverbId(null)
@@ -85,12 +99,12 @@ function App() {
       return
     }
     setSave(loadedSave)
-    setGameRunState((current) => current ?? createInitialGameRunState())
+    setGameRunState(restoreGameRunState(loadedSave))
     setActivePuzzleId(null)
     setAcquiredReward(null)
     setEndingProverbId(null)
-    setGalleryLocation('painting-1')
-    setScreen('gallery')
+    setGalleryLocation(loadedSave.game.currentGalleryLocation)
+    setScreen(loadedSave.game.currentScene)
   }
 
   function toggleSound() {
@@ -110,11 +124,11 @@ function App() {
       <div className="game-region">
         <GameViewport>
           {screen === 'title' ? (
-            <TitleScreen canContinue={save !== null} soundEnabled={soundEnabled} onToggleSound={toggleSound} onNewGame={startNewGame} onContinue={continueGame} />
+            <TitleScreen canContinue={save !== null} soundEnabled={soundEnabled} onToggleSound={toggleSound} onNewGame={startNewGame} onContinue={continueGame} viewedEndings={viewedEndings} />
           ) : screen === 'gallery' ? (
             <GalleryPlaceholder
               location={galleryLocation}
-              onMove={setGalleryLocation}
+              onMove={moveGallery}
               onReturnToTitle={() => setScreen('title')}
               onOpenPuzzle={setActivePuzzleId}
               solvedProverb={galleryLocation !== 'locked-door' && gameRunState?.clearedPaintings.includes(galleryLocation)
@@ -124,19 +138,27 @@ function App() {
               onDoorClick={() => {
                 if (!gameRunState?.keyOwned) return
                 if (!gameRunState.galleryDoorOpened) {
-                  setGameRunState((current) => current ? { ...current, galleryDoorOpened: true } : current)
-                } else transitionScene(() => setScreen('inner-room'))
+                  const next = gameRunState ? { ...gameRunState, galleryDoorOpened: true } : null
+                  if (next) { setGameRunState(next); persist(next, galleryLocation) }
+                } else transitionScene(() => {
+                  persist(gameRunState, galleryLocation, viewedEndings, 'inner-room')
+                  setScreen('inner-room')
+                })
               }}
             />
           ) : screen === 'inner-room' && gameRunState ? (
             <InnerRoomScreen inventory={gameRunState.inventory} keyOwned={gameRunState.keyOwned} puzzle={finalPuzzle}
-              onBack={() => transitionScene(() => { setGalleryLocation('locked-door'); setScreen('gallery') })}
+              onBack={() => transitionScene(() => { moveGallery('locked-door'); setScreen('gallery') })}
               onReturnToTitle={() => setScreen('title')}
               onSolve={(tileIds, answerId) => {
                 const proverbId = answerId as FinalProverbId
                 const nextState = completeFinalPuzzle(gameRunState, proverbId, tileIds, finalPuzzle)
                 if (nextState === gameRunState) return
                 setGameRunState(nextState)
+                const endingId: EndingId = proverbId === 'actions-speak-louder-than-words' ? 'END1' : proverbId === 'a-watched-pot-never-boils' ? 'END2' : 'END3'
+                const nextEndings = viewedEndings.includes(endingId) ? viewedEndings : [...viewedEndings, endingId]
+                setViewedEndings(nextEndings)
+                persist(nextState, galleryLocation, nextEndings, 'inner-room')
                 setEndingProverbId(proverbId)
                 setScreen('room-opening')
               }} />
@@ -168,6 +190,7 @@ function App() {
                 const nextState = completePaintingPuzzle(gameRunState, activePuzzle, tileIds)
                 if (nextState === gameRunState) return
                 setGameRunState(nextState)
+                persist(nextState, galleryLocation)
                 setActivePuzzleId(null)
                 setAcquiredReward(activePuzzle.reward)
               }}

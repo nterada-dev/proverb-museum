@@ -61,6 +61,14 @@
   gap: 13px;
 }
 
+.title-screen__endings {
+  margin: 20px 0 0;
+  color: #d9c18a;
+  font: 12px Georgia, 'Times New Roman', serif;
+  letter-spacing: 2px;
+  opacity: 0.78;
+}
+
 .museum-button {
   width: 250px;
   min-height: 52px;

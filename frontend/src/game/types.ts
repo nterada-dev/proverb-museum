@@ -1,9 +1,5 @@
-export interface GameSave {
-  version: number
-  gameStarted: true
-}
-
 export type PaintingId = 'painting-1' | 'painting-2' | 'painting-3'
+export type EndingId = 'END1' | 'END2' | 'END3'
 export type FinalProverbId = 'actions-speak-louder-than-words' | 'a-watched-pot-never-boils' | 'no-man-is-an-island'
 
 export interface WordTile {
@@ -41,4 +37,16 @@ export interface GameRunState {
   keyOwned: boolean
   galleryDoorOpened: boolean
   selectedFinalProverb: FinalProverbId | null
+}
+
+export interface GameSave {
+  version: 1
+  savedAt: string
+  game: {
+    clearedPaintings: PaintingId[]
+    galleryDoorOpened: boolean
+    currentGalleryLocation: import('./gallery').GalleryLocation
+    currentScene: 'gallery' | 'inner-room'
+  }
+  viewedEndings: EndingId[]
 }

@@ -1,4 +1,5 @@
 import './TitleScreen.css'
+import type { EndingId } from '../game/types'
 
 interface TitleScreenProps {
   canContinue: boolean
@@ -6,9 +7,10 @@ interface TitleScreenProps {
   onToggleSound: () => void
   onNewGame: () => void
   onContinue: () => void
+  viewedEndings: EndingId[]
 }
 
-export function TitleScreen({ canContinue, soundEnabled, onToggleSound, onNewGame, onContinue }: TitleScreenProps) {
+export function TitleScreen({ canContinue, soundEnabled, onToggleSound, onNewGame, onContinue, viewedEndings }: TitleScreenProps) {
   return (
     <section className="title-screen" aria-labelledby="game-title">
       <div className="title-screen__vignette" aria-hidden="true" />
@@ -25,9 +27,10 @@ export function TitleScreen({ canContinue, soundEnabled, onToggleSound, onNewGam
             aria-pressed={soundEnabled}
             onClick={onToggleSound}
           >
-            <span>SOUND: {soundEnabled ? 'ON' : 'OFF'}</span>
+            <span>SFX: {soundEnabled ? 'ON' : 'OFF'}</span>
           </button>
         </div>
+        {viewedEndings.length > 0 && <p className="title-screen__endings" aria-label="Viewed endings">{(['END1', 'END2', 'END3'] as const).filter((id) => viewedEndings.includes(id)).join(' · ')}</p>}
       </div>
     </section>
   )
