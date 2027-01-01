@@ -1,4 +1,4 @@
-import type { GameRunState, PaintingPuzzle, WordTile } from './types'
+import type { GameRunState, PaintingPuzzle, WordPuzzleDefinition, WordTile } from './types'
 
 const initialWords = [
   'A',
@@ -41,6 +41,8 @@ export function createInitialGameRunState(): GameRunState {
     })),
     clearedPaintings: [],
     keyOwned: false,
+    galleryDoorOpened: false,
+    selectedFinalProverb: null,
   }
 }
 
@@ -60,6 +62,18 @@ export function isCorrectPuzzleAnswer(
 
   const tilesById = new Map(inventory.map((tile) => [tile.id, tile]))
   return puzzle.answerWords.every((word, index) => tilesById.get(tileIds[index])?.word === word)
+}
+
+export function findCorrectWordPuzzleAnswer(
+  puzzle: WordPuzzleDefinition,
+  inventory: WordTile[],
+  tileIds: string[],
+): string | null {
+  if (tileIds.length !== puzzle.answers[0]?.words.length) return null
+  if (new Set(tileIds).size !== tileIds.length) return null
+  const tilesById = new Map(inventory.map((tile) => [tile.id, tile]))
+  const answer = puzzle.answers.find((option) => option.words.every((word, index) => tilesById.get(tileIds[index])?.word === word))
+  return answer?.id ?? null
 }
 
 export function completePaintingPuzzle(
@@ -87,5 +101,19 @@ export function completePaintingPuzzle(
     inventory,
     clearedPaintings,
     keyOwned: reward.item === 'key' || state.keyOwned,
+  }
+}
+
+export function completeFinalPuzzle(
+  state: GameRunState,
+  answerId: GameRunState['selectedFinalProverb'],
+  tileIds: string[],
+  puzzle: WordPuzzleDefinition,
+): GameRunState {
+  if (!answerId) return state
+  if (findCorrectWordPuzzleAnswer(puzzle, state.inventory, tileIds) !== answerId) return state
+  return {
+    ...state,
+    selectedFinalProverb: answerId as NonNullable<GameRunState['selectedFinalProverb']>,
   }
 }

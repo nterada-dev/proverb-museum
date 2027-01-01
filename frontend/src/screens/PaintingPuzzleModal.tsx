@@ -1,21 +1,22 @@
 import { useState } from 'react'
-import { isCorrectPuzzleAnswer, sortWordTiles } from '../game/inventory'
-import type { PaintingPuzzle, WordTile } from '../game/types'
+import { findCorrectWordPuzzleAnswer, sortWordTiles } from '../game/inventory'
+import type { WordPuzzleDefinition, WordTile } from '../game/types'
 import './PaintingPuzzleModal.css'
 
 interface PaintingPuzzleModalProps {
-  puzzle: PaintingPuzzle
+  puzzle: WordPuzzleDefinition
   inventory: WordTile[]
   keyOwned: boolean
   isCleared: boolean
+  rewardLabel?: string
   onClose: () => void
-  onSolve: (tileIds: string[]) => void
+  onSolve: (tileIds: string[], answerId: string) => void
 }
 
 const TILES_PER_PAGE = 12
 
-export function PaintingPuzzleModal({ puzzle, inventory, keyOwned, isCleared, onClose, onSolve }: PaintingPuzzleModalProps) {
-  const [slots, setSlots] = useState<Array<string | null>>(() => Array(puzzle.answerWords.length).fill(null))
+export function PaintingPuzzleModal({ puzzle, inventory, keyOwned, isCleared, rewardLabel, onClose, onSolve }: PaintingPuzzleModalProps) {
+  const [slots, setSlots] = useState<Array<string | null>>(() => Array(puzzle.answers[0].words.length).fill(null))
   const [selectedTileId, setSelectedTileId] = useState<string | null>(null)
   const [currentPage, setCurrentPage] = useState(0)
   const [feedback, setFeedback] = useState<'incorrect' | null>(null)
@@ -53,9 +54,10 @@ export function PaintingPuzzleModal({ puzzle, inventory, keyOwned, isCleared, on
     setSelectedTileId(null)
     if (nextSlots.every((tileId) => tileId !== null)) {
       const tileIds = nextSlots as string[]
-      if (isCorrectPuzzleAnswer(puzzle, inventory, tileIds)) {
+      const answerId = findCorrectWordPuzzleAnswer(puzzle, inventory, tileIds)
+      if (answerId) {
         setFeedback(null)
-        onSolve(tileIds)
+        onSolve(tileIds, answerId)
       } else {
         setFeedback('incorrect')
       }
@@ -74,13 +76,15 @@ export function PaintingPuzzleModal({ puzzle, inventory, keyOwned, isCleared, on
 
         <div className="painting-puzzle__columns">
           <section className="painting-puzzle__art-column" aria-label={`${puzzle.title} answer`}>
-            <img className="painting-puzzle__art" src={puzzle.imagePath} alt={puzzle.title} />
+            {puzzle.imagePath
+              ? <img className="painting-puzzle__art" src={puzzle.imagePath} alt={puzzle.title} />
+              : <div className="painting-puzzle__art-placeholder" aria-hidden="true">?</div>}
             <div className="painting-puzzle__plaque" aria-label="Answer slots">
               <div className="painting-puzzle__slots">
-                {puzzle.answerWords.map((_, index) => {
+                {puzzle.answers[0].words.map((_, index) => {
                   const tileId = slots[index]
                   const word = isCleared
-                    ? puzzle.answerWords[index]
+                    ? puzzle.answers[0].words[index]
                     : tileId ? tilesById.get(tileId)?.word : null
 
                   return (
@@ -141,7 +145,7 @@ export function PaintingPuzzleModal({ puzzle, inventory, keyOwned, isCleared, on
 
             <p className="painting-puzzle__feedback" aria-live="polite">
               {isCleared
-                ? `Solved. Reward: ${puzzle.reward.kind === 'word' ? puzzle.reward.word : 'KEY'}.`
+                ? rewardLabel ? `Solved. Reward: ${rewardLabel}.` : 'Solved.'
                 : feedback === 'incorrect'
                   ? 'That is not the proverb. Your tiles are still in place.'
                   : 'Select a tile, then select a slot.'}
@@ -150,7 +154,7 @@ export function PaintingPuzzleModal({ puzzle, inventory, keyOwned, isCleared, on
               <button
                 type="button"
                 onClick={() => {
-                  setSlots(Array(puzzle.answerWords.length).fill(null))
+                  setSlots(Array(puzzle.answers[0].words.length).fill(null))
                   setSelectedTileId(null)
                   setFeedback(null)
                 }}
