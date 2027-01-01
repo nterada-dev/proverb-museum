@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { findCorrectWordPuzzleAnswer, sortWordTiles } from '../game/inventory'
 import type { WordPuzzleDefinition, WordTile } from '../game/types'
 import './PaintingPuzzleModal.css'
+import { playSound } from '../game/sound'
 
 interface PaintingPuzzleModalProps {
   puzzle: WordPuzzleDefinition
@@ -11,11 +12,12 @@ interface PaintingPuzzleModalProps {
   rewardLabel?: string
   onClose: () => void
   onSolve: (tileIds: string[], answerId: string) => void
+  soundEnabled: boolean
 }
 
 const TILES_PER_PAGE = 12
 
-export function PaintingPuzzleModal({ puzzle, inventory, keyOwned, isCleared, rewardLabel, onClose, onSolve }: PaintingPuzzleModalProps) {
+export function PaintingPuzzleModal({ puzzle, inventory, keyOwned, isCleared, rewardLabel, onClose, onSolve, soundEnabled }: PaintingPuzzleModalProps) {
   const [slots, setSlots] = useState<Array<string | null>>(() => Array(puzzle.answers[0].words.length).fill(null))
   const [selectedTileId, setSelectedTileId] = useState<string | null>(null)
   const [currentPage, setCurrentPage] = useState(0)
@@ -33,6 +35,7 @@ export function PaintingPuzzleModal({ puzzle, inventory, keyOwned, isCleared, re
 
   function selectTile(tileId: string) {
     if (isCleared || placedTileIds.has(tileId)) return
+    playSound('tile-select', soundEnabled)
     setSelectedTileId((current) => current === tileId ? null : tileId)
     setFeedback(null)
   }
@@ -42,6 +45,7 @@ export function PaintingPuzzleModal({ puzzle, inventory, keyOwned, isCleared, re
 
     const placedTileId = slots[index]
     if (placedTileId) {
+      playSound('tile-place', soundEnabled)
       setSlots((current) => current.map((tileId, slotIndex) => slotIndex === index ? null : tileId))
       if (selectedTileId === placedTileId) setSelectedTileId(null)
       setFeedback(null)
@@ -49,6 +53,7 @@ export function PaintingPuzzleModal({ puzzle, inventory, keyOwned, isCleared, re
     }
 
     if (!selectedTileId || placedTileIds.has(selectedTileId)) return
+    playSound('tile-place', soundEnabled)
     const nextSlots = slots.map((tileId, slotIndex) => slotIndex === index ? selectedTileId : tileId)
     setSlots(nextSlots)
     setSelectedTileId(null)
@@ -154,6 +159,7 @@ export function PaintingPuzzleModal({ puzzle, inventory, keyOwned, isCleared, re
               <button
                 type="button"
                 onClick={() => {
+                  playSound('tile-place', soundEnabled)
                   setSlots(Array(puzzle.answers[0].words.length).fill(null))
                   setSelectedTileId(null)
                   setFeedback(null)

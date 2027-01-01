@@ -14,6 +14,8 @@ import { PaintingPuzzleModal } from './screens/PaintingPuzzleModal'
 import { RewardModal } from './screens/RewardModal'
 import { InnerRoomScreen } from './screens/InnerRoomScreen'
 import { EndingScreen } from './screens/EndingScreen'
+import { HowToPlayModal } from './screens/HowToPlayModal'
+import { playSound } from './game/sound'
 import './App.css'
 
 type Screen = 'title' | 'gallery' | 'inner-room' | 'room-opening' | 'room-fade-white' | 'ending'
@@ -31,6 +33,8 @@ function App() {
   const [acquiredReward, setAcquiredReward] = useState<PuzzleReward | null>(null)
   const [endingProverbId, setEndingProverbId] = useState<FinalProverbId | null>(null)
   const [isSceneTransitioning, setIsSceneTransitioning] = useState(false)
+  const [isHowToOpen, setIsHowToOpen] = useState(false)
+  const finalRevealStartedRef = useRef(false)
   const sceneTransitionTimerRef = useRef<number | null>(null)
   const sceneTransitionFirstFrameRef = useRef<number | null>(null)
   const sceneTransitionSecondFrameRef = useRef<number | null>(null)
@@ -90,6 +94,8 @@ function App() {
     setEndingProverbId(null)
     setGalleryLocation('painting-1')
     setScreen('gallery')
+    setIsHowToOpen(true)
+    finalRevealStartedRef.current = false
   }
 
   function continueGame() {
@@ -105,6 +111,8 @@ function App() {
     setEndingProverbId(null)
     setGalleryLocation(loadedSave.game.currentGalleryLocation)
     setScreen(loadedSave.game.currentScene)
+    setIsHowToOpen(false)
+    finalRevealStartedRef.current = false
   }
 
   function toggleSound() {
@@ -130,6 +138,7 @@ function App() {
               location={galleryLocation}
               onMove={moveGallery}
               onReturnToTitle={() => setScreen('title')}
+              onOpenHowTo={() => setIsHowToOpen(true)}
               onOpenPuzzle={setActivePuzzleId}
               solvedProverb={galleryLocation !== 'locked-door' && gameRunState?.clearedPaintings.includes(galleryLocation)
                 ? paintingPuzzles[galleryLocation].answerWords.join(' ') : ''}
@@ -138,6 +147,7 @@ function App() {
               onDoorClick={() => {
                 if (!gameRunState?.keyOwned) return
                 if (!gameRunState.galleryDoorOpened) {
+                  playSound('door-unlock', soundEnabled)
                   const next = gameRunState ? { ...gameRunState, galleryDoorOpened: true } : null
                   if (next) { setGameRunState(next); persist(next, galleryLocation) }
                 } else transitionScene(() => {
@@ -147,19 +157,23 @@ function App() {
               }}
             />
           ) : screen === 'inner-room' && gameRunState ? (
-            <InnerRoomScreen inventory={gameRunState.inventory} keyOwned={gameRunState.keyOwned} puzzle={finalPuzzle}
+            <InnerRoomScreen inventory={gameRunState.inventory} keyOwned={gameRunState.keyOwned} puzzle={finalPuzzle} soundEnabled={soundEnabled}
               onBack={() => transitionScene(() => { moveGallery('locked-door'); setScreen('gallery') })}
               onReturnToTitle={() => setScreen('title')}
+              onOpenHowTo={() => setIsHowToOpen(true)}
               onSolve={(tileIds, answerId) => {
                 const proverbId = answerId as FinalProverbId
+                if (finalRevealStartedRef.current) return
                 const nextState = completeFinalPuzzle(gameRunState, proverbId, tileIds, finalPuzzle)
                 if (nextState === gameRunState) return
+                finalRevealStartedRef.current = true
                 setGameRunState(nextState)
                 const endingId: EndingId = proverbId === 'actions-speak-louder-than-words' ? 'END1' : proverbId === 'a-watched-pot-never-boils' ? 'END2' : 'END3'
                 const nextEndings = viewedEndings.includes(endingId) ? viewedEndings : [...viewedEndings, endingId]
                 setViewedEndings(nextEndings)
                 persist(nextState, galleryLocation, nextEndings, 'inner-room')
                 setEndingProverbId(proverbId)
+                playSound('final-reveal', soundEnabled)
                 setScreen('room-opening')
               }} />
           ) : screen === 'room-opening' || screen === 'room-fade-white' ? (
@@ -184,11 +198,13 @@ function App() {
               inventory={gameRunState.inventory}
               keyOwned={gameRunState.keyOwned}
               isCleared={gameRunState.clearedPaintings.includes(activePuzzle.id)}
+              soundEnabled={soundEnabled}
               rewardLabel={activePuzzle.reward.kind === 'word' ? activePuzzle.reward.word : 'KEY'}
               onClose={() => setActivePuzzleId(null)}
               onSolve={(tileIds) => {
                 const nextState = completePaintingPuzzle(gameRunState, activePuzzle, tileIds)
                 if (nextState === gameRunState) return
+                playSound('puzzle-correct', soundEnabled)
                 setGameRunState(nextState)
                 persist(nextState, galleryLocation)
                 setActivePuzzleId(null)
@@ -197,6 +213,7 @@ function App() {
             />
           )}
           {screen === 'gallery' && acquiredReward && <RewardModal reward={acquiredReward} onClose={() => setAcquiredReward(null)} />}
+          {isHowToOpen && (screen === 'gallery' || screen === 'inner-room') && <HowToPlayModal onClose={() => setIsHowToOpen(false)} />}
           {(screen === 'gallery' || screen === 'inner-room') && gameRunState?.keyOwned && (
             <div className="key-indicator" role="status" aria-label="Key acquired">
               <svg className="key-indicator__icon" viewBox="0 0 32 32" aria-hidden="true"><circle cx="10" cy="10" r="6" /><path d="M14.3 14.3 27 27m-5-5 3-3m-7 1 3-3" /></svg>

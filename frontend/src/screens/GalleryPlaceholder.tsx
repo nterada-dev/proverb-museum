@@ -10,6 +10,7 @@ interface GalleryPlaceholderProps {
   location: GalleryLocation
   onMove: (location: GalleryLocation) => void
   onReturnToTitle: () => void
+  onOpenHowTo: () => void
   onOpenPuzzle: (paintingId: PaintingId) => void
   solvedProverb: string
   doorOpened: boolean
@@ -17,7 +18,7 @@ interface GalleryPlaceholderProps {
   onDoorClick: () => void
 }
 
-export function GalleryPlaceholder({ location, onMove, onReturnToTitle, onOpenPuzzle, solvedProverb, doorOpened, keyOwned, onDoorClick }: GalleryPlaceholderProps) {
+export function GalleryPlaceholder({ location, onMove, onReturnToTitle, onOpenHowTo, onOpenPuzzle, solvedProverb, doorOpened, keyOwned, onDoorClick }: GalleryPlaceholderProps) {
   const [isTransitioning, setIsTransitioning] = useState(false)
   const [lockedMessage, setLockedMessage] = useState(false)
   const [doorImageLoaded, setDoorImageLoaded] = useState(false)
@@ -64,6 +65,7 @@ export function GalleryPlaceholder({ location, onMove, onReturnToTitle, onOpenPu
         />
       )}
       <button className="gallery__title-button" type="button" onClick={onReturnToTitle}>TITLE</button>
+      <button className="game-help-button" type="button" onClick={onOpenHowTo}>遊び方</button>
       {exhibit.kind === 'painting' && location !== 'locked-door' && (
         <>
           <button
