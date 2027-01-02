@@ -20,7 +20,6 @@ interface GalleryPlaceholderProps {
 
 export function GalleryPlaceholder({ location, onMove, onReturnToTitle, onOpenHowTo, onOpenPuzzle, solvedProverb, doorOpened, keyOwned, onDoorClick }: GalleryPlaceholderProps) {
   const [isTransitioning, setIsTransitioning] = useState(false)
-  const [lockedMessage, setLockedMessage] = useState(false)
   const [doorImageLoaded, setDoorImageLoaded] = useState(false)
   const transitionTimerRef = useRef<number | null>(null)
   const firstFrameRef = useRef<number | null>(null)
@@ -83,11 +82,9 @@ export function GalleryPlaceholder({ location, onMove, onReturnToTitle, onOpenHo
       )}
       {location === 'locked-door' && (
         <button className="gallery__door-hit-area" type="button" aria-label="Open gallery door" onClick={() => {
-          if (!keyOwned) setLockedMessage(true)
-          else onDoorClick()
+          if (keyOwned) onDoorClick()
         }} disabled={isTransitioning} />
       )}
-      {location === 'locked-door' && !keyOwned && lockedMessage && <p className="gallery__door-message" role="status">This door is locked.</p>}
       <button className="gallery__move gallery__move--left" type="button" disabled={isTransitioning} onClick={() => move('left')} aria-label="Move left">
         <span className="direction-arrow direction-arrow--left" aria-hidden="true" />
       </button>

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { GameViewport } from './components/GameViewport'
 import { GalleryPlaceholder } from './screens/GalleryPlaceholder'
@@ -15,7 +15,7 @@ import { RewardModal } from './screens/RewardModal'
 import { InnerRoomScreen } from './screens/InnerRoomScreen'
 import { EndingScreen } from './screens/EndingScreen'
 import { HowToPlayModal } from './screens/HowToPlayModal'
-import { playSound } from './game/sound'
+import { playSound, stopAllSounds } from './game/sound'
 import './App.css'
 
 type Screen = 'title' | 'gallery' | 'inner-room' | 'room-opening' | 'room-fade-white' | 'ending'
@@ -35,6 +35,7 @@ function App() {
   const [isSceneTransitioning, setIsSceneTransitioning] = useState(false)
   const [isHowToOpen, setIsHowToOpen] = useState(false)
   const finalRevealStartedRef = useRef(false)
+  const endingSoundPlayedRef = useRef<FinalProverbId | null>(null)
   const sceneTransitionTimerRef = useRef<number | null>(null)
   const sceneTransitionFirstFrameRef = useRef<number | null>(null)
   const sceneTransitionSecondFrameRef = useRef<number | null>(null)
@@ -81,6 +82,21 @@ function App() {
     }
   }, [screen, endingProverbId])
 
+  useLayoutEffect(() => {
+    if (screen !== 'ending' || !endingProverbId) {
+      endingSoundPlayedRef.current = null
+      return
+    }
+    if (endingSoundPlayedRef.current === endingProverbId) return
+    endingSoundPlayedRef.current = endingProverbId
+    const sound = endingProverbId === 'actions-speak-louder-than-words'
+      ? 'ending-1'
+      : endingProverbId === 'a-watched-pot-never-boils'
+        ? 'ending-2'
+        : 'ending-3'
+    playSound(sound, soundEnabled)
+  }, [screen, endingProverbId, soundEnabled])
+
   function startNewGame() {
     if (save && !window.confirm('新しいゲームを開始し、既存のセーブデータを上書きしますか？')) return
     const initialState = createInitialGameRunState()
@@ -116,6 +132,7 @@ function App() {
   }
 
   function toggleSound() {
+    if (soundEnabled) stopAllSounds()
     setSoundEnabled((current) => {
       const next = !current
       writeSoundSetting(next)
