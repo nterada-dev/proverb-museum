@@ -158,6 +158,13 @@ npm run build
 └── README.md
 ```
 
+## 素材クレジット
+
+本ゲームでは、以下のサイトの効果音素材を使用しています。
+
+- [効果音ラボ](https://soundeffect-lab.info/)
+- [Springin’ Sound Stock](https://www.springin.org/sound-stock/)
+
 ---
 
 **Proverb Museum**  

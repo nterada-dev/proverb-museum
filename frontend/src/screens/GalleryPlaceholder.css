@@ -75,18 +75,6 @@
   cursor: pointer;
 }
 .gallery__door-hit-area:focus-visible { outline: 3px solid #fff0c7; outline-offset: 2px; }
-.gallery__door-message {
-  position: absolute;
-  z-index: 2;
-  top: 82%;
-  left: 50%;
-  margin: 0;
-  padding: 9px 15px;
-  color: #eadab6;
-  background: rgb(25 17 11 / 86%);
-  font: 15px Georgia, 'Times New Roman', serif;
-  transform: translateX(-50%);
-}
 
 .gallery__plaque-title {
   flex: none;
